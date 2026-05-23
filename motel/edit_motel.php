@@ -281,8 +281,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 <select name="district_id" id="district_id" class="form-select" required>
                                     <option value="">-- Chọn khu vực --</option>
                                     <?php foreach ($districts as $dist): ?>
-                                        <option value="<?php echo $dist['id']; ?>" <?php echo $motel['district_id'] == $dist['id'] ? 'selected' : ''; ?>>
-                                            <?php echo htmlspecialchars($dist['name']); ?>
+                                        <option value="<?php echo $dist['ID']; ?>" <?php echo $motel['district_id'] == $dist['ID'] ? 'selected' : ''; ?>>
+                                            <?php echo htmlspecialchars($dist['Name']); ?>
                                         </option>
                                     <?php endforeach; ?>
                                 </select>
@@ -294,8 +294,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 <select name="category_id" id="category_id" class="form-select" required>
                                     <option value="">-- Chọn loại phòng --</option>
                                     <?php foreach ($categories as $cat): ?>
-                                        <option value="<?php echo $cat['id']; ?>" <?php echo $motel['category_id'] == $cat['id'] ? 'selected' : ''; ?>>
-                                            <?php echo htmlspecialchars($cat['name']); ?>
+                                        <option value="<?php echo $cat['ID']; ?>" <?php echo $motel['category_id'] == $cat['ID'] ? 'selected' : ''; ?>>
+                                            <?php echo htmlspecialchars($cat['Name']); ?>
                                         </option>
                                     <?php endforeach; ?>
                                 </select>
@@ -332,7 +332,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             <strong>Trạng thái duyệt:</strong>
                             <?php if ($motel['approve'] == 1): ?>
                                 <span class="badge bg-success">Đã duyệt</span>
-                            else if ($motel['approve'] == 0): ?>
+                            <?php elseif ($motel['approve'] == 0): ?>
                                 <span class="badge bg-warning">Chờ duyệt</span>
                             <?php else: ?>
                                 <span class="badge bg-danger">Bị từ chối</span>

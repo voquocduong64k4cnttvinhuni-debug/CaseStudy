@@ -156,35 +156,58 @@ try {
             <?php endif; ?>
             
             <!-- Google Maps -->
-            <?php if (!empty($motel['latlng'])): ?>
-                <div class="card mb-4 shadow-sm" style="border-radius: 10px; overflow: hidden;">
-                    <div class="card-header bg-dark text-white" style="border-radius: 10px 10px 0 0;">
-                        <h5 class="mb-0 fw-bold"><i class="bi bi-map"></i> Bản đồ</h5>
-                    </div>
-                    <div class="card-body p-0">
-                        <div id="map" style="width: 100%; height: 400px;"></div>
-                    </div>
-                </div>
-                
-                <script src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY"></script>
-                <script>
-                    // Lưu ý: Thay YOUR_GOOGLE_MAPS_API_KEY bằng API key thực của bạn
-                    const latlng = '<?php echo $motel['latlng']; ?>'.split(',');
-                    const lat = parseFloat(latlng[0]);
-                    const lng = parseFloat(latlng[1]);
-                    
-                    const map = new google.maps.Map(document.getElementById('map'), {
-                        zoom: 15,
-                        center: { lat: lat, lng: lng }
-                    });
-                    
-                    new google.maps.Marker({
-                        position: { lat: lat, lng: lng },
-                        map: map,
-                        title: '<?php echo htmlspecialchars($motel['title']); ?>'
-                    });
-                </script>
-            <?php endif; ?>
+            <!-- OpenStreetMap -->
+<?php if (!empty($motel['latlng'])): ?>
+
+<?php
+    $latlng = explode(',', $motel['latlng']);
+
+    if(count($latlng) == 2){
+
+        $lat = trim($latlng[0]);
+        $lng = trim($latlng[1]);
+?>
+
+<div class="card mb-4 shadow-sm" style="border-radius:10px;">
+    <div class="card-header bg-dark text-white">
+        <h5 class="mb-0">
+            <i class="bi bi-map"></i> Bản đồ
+        </h5>
+    </div>
+
+    <div class="card-body p-0">
+        <div id="map" style="height:400px;"></div>
+    </div>
+</div>
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const lat = <?php echo json_encode((float)$lat); ?>;
+    const lng = <?php echo json_encode((float)$lng); ?>;
+
+    // Tạo map
+    const map = L.map('map').setView([lat, lng], 15);
+
+    // Load bản đồ OpenStreetMap
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    // Marker
+    L.marker([lat, lng])
+        .addTo(map)
+        .bindPopup('<?php echo htmlspecialchars($motel['title']); ?>')
+        .openPopup();
+
+});
+
+</script>
+
+<?php } ?>
+
+<?php endif; ?>
         </div>
         
         <!-- Sidebar - Thông tin chủ trọ -->
