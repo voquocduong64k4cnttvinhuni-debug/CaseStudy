@@ -27,21 +27,47 @@ if (!isset($_SESSION['login_attempts'])) {
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = trim($_POST['username'] ?? '');
     $password = trim($_POST['password'] ?? '');
-    
+
+    // ================== THÊM CAPTCHA ==================
+    if ($_SESSION['login_attempts'] >= 3) {
+
+        if (empty($_POST['g-recaptcha-response'])) {
+            $error = 'Vui lòng xác nhận CAPTCHA!';
+        } else {
+
+            $secret_key = "6LedB_ksAAAAAC0DDSq2eUhj37cpuJWTC3vGZ1Zw";
+
+            $verify = file_get_contents(
+                "https://www.google.com/recaptcha/api/siteverify?secret="
+                . $secret_key .
+                "&response=" . $_POST['g-recaptcha-response']
+            );
+
+            $captcha_success = json_decode($verify);
+
+            if (!$captcha_success->success) {
+                $error = 'Xác thực CAPTCHA thất bại!';
+            }
+        }
+    }
+    // ==================================================
+
     // Kiểm tra dữ liệu rỗng
     if (empty($username) || empty($password)) {
         $error = 'Vui lòng điền đầy đủ thông tin!';
     }
-    else {
+
+    // ======== CHỈ SỬA else thành else if =========
+    else if (empty($error)) {
         try {
             // Tìm user theo username
             $sql = "SELECT * FROM users WHERE username = ?";
             $stmt = $conn->prepare($sql);
             $stmt->execute([$username]);
-            
+
             if ($stmt->rowCount() > 0) {
                 $user = $stmt->fetch();
-                
+
                 // Kiểm tra mật khẩu
                 if (password_verify($password, $user['Password'])) {
                     // Đăng nhập thành công
@@ -50,6 +76,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $_SESSION['role'] = $user['Role'];
                     $_SESSION['name'] = $user['Name'];
                     $_SESSION['login_attempts'] = 0;
+
                     if ($user['Role'] === 1) {
                         header("Location: /Case_Study/admin/dashboard.php");
                     } else {
@@ -68,18 +95,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['login_attempts']++;
                 $error = 'Tên đăng nhập hoặc mật khẩu sai!';
             }
-            
+
             // Nếu sai 3 lần thì bật reCAPTCHA
             if ($_SESSION['login_attempts'] >= 3) {
                 $show_recaptcha = true;
             }
+
         } catch (PDOException $e) {
             $error = 'Lỗi: ' . $e->getMessage();
         }
     }
 }
 
-// Sai quá 3 lần thì bập Capcha lên
+// Sai quá 3 lần thì bật Capcha lên
 if ($_SESSION['login_attempts'] >= 3) {
     $show_recaptcha = true;
 }
@@ -91,13 +119,14 @@ if ($_SESSION['login_attempts'] >= 3) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Đăng nhập - GTPT</title>
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-    
+
     <?php if ($show_recaptcha): ?>
         <script src="https://www.google.com/recaptcha/api.js" async defer></script>
     <?php endif; ?>
-    
+
     <style>
         body {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -106,7 +135,7 @@ if ($_SESSION['login_attempts'] >= 3) {
             align-items: center;
             justify-content: center;
         }
-        
+
         .login-container {
             background: white;
             border-radius: 10px;
@@ -115,26 +144,26 @@ if ($_SESSION['login_attempts'] >= 3) {
             max-width: 450px;
             width: 100%;
         }
-        
+
         .login-container h1 {
             color: #333;
             margin-bottom: 30px;
             text-align: center;
             font-weight: bold;
         }
-        
+
         .form-control {
             border-radius: 5px;
             border: 1px solid #ddd;
             padding: 10px 15px;
             margin-bottom: 15px;
         }
-        
+
         .form-control:focus {
             border-color: #667eea;
             box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
         }
-        
+
         .btn-login {
             background: #667eea;
             border: none;
@@ -145,32 +174,32 @@ if ($_SESSION['login_attempts'] >= 3) {
             color: white;
             margin-top: 10px;
         }
-        
+
         .btn-login:hover {
             background: #764ba2;
             color: white;
         }
-        
+
         .register-link {
             text-align: center;
             margin-top: 20px;
         }
-        
+
         .register-link a {
             color: #667eea;
             text-decoration: none;
             font-weight: bold;
         }
-        
+
         .register-link a:hover {
             text-decoration: underline;
         }
-        
+
         .alert {
             border-radius: 5px;
             margin-bottom: 20px;
         }
-        
+
         .g-recaptcha {
             display: flex;
             justify-content: center;
@@ -179,67 +208,82 @@ if ($_SESSION['login_attempts'] >= 3) {
     </style>
 </head>
 <body>
-    <div class="login-container">
-        <h1>Đăng nhập</h1>
-        
-        <?php if ($error): ?>
-            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                <i class="bi bi-exclamation-circle"></i> <?php echo $error; ?>
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
-        <?php endif; ?>
-        
-        <?php if ($success): ?>
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                <i class="bi bi-check-circle"></i> <?php echo $success; ?>
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
-        <?php endif; ?>
-        
-        <form method="POST">
-            <div class="mb-3">
-                <label for="username" class="form-label">Tên đăng nhập</label>
-                <input 
-                    type="text" 
-                    class="form-control" 
-                    id="username" 
-                    name="username" 
-                    placeholder="Nhập tên đăng nhập"
-                    value="<?php echo htmlspecialchars($_POST['username'] ?? ''); ?>"
-                    required
-                >
-            </div>
-            
-            <div class="mb-3">
-                <label for="password" class="form-label">Mật khẩu</label>
-                <input 
-                    type="password" 
-                    class="form-control" 
-                    id="password" 
-                    name="password" 
-                    placeholder="Nhập mật khẩu"
-                    required
-                >
-            </div>
-            
-            <?php if ($show_recaptcha): ?>
-                <div class="g-recaptcha" data-sitekey="YOUR_RECAPTCHA_SITE_KEY"></div>
-                <small class="text-muted d-block mb-3">
-                    <i class="bi bi-info-circle"></i> 
-                    Bạn đã nhập sai mật khẩu 3 lần. Vui lòng xác nhận reCAPTCHA.
-                </small>
-            <?php endif; ?>
-            
-            <button type="submit" class="btn btn-login">Đăng nhập</button>
-        </form>
-        
-        <div class="register-link">
-            Chưa có tài khoản? <a href="register.php">Đăng ký tại đây</a>
+
+<div class="login-container">
+
+    <h1>Đăng nhập</h1>
+
+    <?php if ($error): ?>
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-circle"></i> <?php echo $error; ?>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
-        
-        <hr>
+    <?php endif; ?>
+
+    <?php if ($success): ?>
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle"></i> <?php echo $success; ?>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    <?php endif; ?>
+
+    <form method="POST">
+
+        <div class="mb-3">
+            <label for="username" class="form-label">Tên đăng nhập</label>
+
+            <input
+                type="text"
+                class="form-control"
+                id="username"
+                name="username"
+                placeholder="Nhập tên đăng nhập"
+                value="<?php echo htmlspecialchars($_POST['username'] ?? ''); ?>"
+                required
+            >
+        </div>
+
+        <div class="mb-3">
+            <label for="password" class="form-label">Mật khẩu</label>
+
+            <input
+                type="password"
+                class="form-control"
+                id="password"
+                name="password"
+                placeholder="Nhập mật khẩu"
+                required
+            >
+        </div>
+
+        <?php if ($show_recaptcha): ?>
+
+            <!-- CAPTCHA -->
+            <div class="g-recaptcha" data-sitekey="6LedB_ksAAAAAPXAIL7slvUXttiqLXvovVoQLAlr"></div>
+
+            <small class="text-muted d-block mb-3">
+                <i class="bi bi-info-circle"></i>
+                Bạn đã nhập sai mật khẩu 3 lần. Vui lòng xác nhận reCAPTCHA.
+            </small>
+
+        <?php endif; ?>
+
+        <button type="submit" class="btn btn-login">
+            Đăng nhập
+        </button>
+
+    </form>
+
+    <div class="register-link">
+        Chưa có tài khoản?
+        <a href="register.php">Đăng ký tại đây</a>
     </div>
-    
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <hr>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
 </body>
 </html>
