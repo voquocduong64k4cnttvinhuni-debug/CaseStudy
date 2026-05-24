@@ -26,7 +26,6 @@ try {
             ORDER BY m.created_at DESC";
     $result = $conn->query($sql);
     $motels = $result->fetchAll();
-    
 } catch (PDOException $e) {
     die("Lỗi: " . $e->getMessage());
 }
@@ -34,14 +33,18 @@ try {
 // Đoạn ni là xóa phòng
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'delete') {
     $motel_id = (int)$_POST['motel_id'];
-    
+
     try {
-        $sql_delete = "DELETE FROM motel WHERE id = ?";
+        $sql_delete = "DELETE FROM motel WHERE ID = ?";
         $stmt_delete = $conn->prepare($sql_delete);
         $stmt_delete->execute([$motel_id]);
-        
+
+        $sql_delete = "DELETE FROM motel WHERE ID = ?";
+        $stmt_delete = $conn->prepare($sql_delete);
+        $stmt_delete->execute([$motel_id]);
         $success = 'Xóa phòng trọ thành công!';
-        
+
+
         // Lấy lại danh sách sau khi xóa
         $sql = "SELECT m.*, u.name as user_name, d.name as district_name, c.name as category_name
                 FROM motel m
@@ -78,24 +81,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 </a>
             </div>
         </div>
-        
+
         <div class="col-md-9">
             <h2 class="fw-bold mb-4"><i class="bi bi-house"></i> Quản lý phòng trọ</h2>
-            
+
             <?php if ($error): ?>
                 <div class="alert alert-danger alert-dismissible fade show" role="alert">
                     <i class="bi bi-exclamation-circle"></i> <?php echo $error; ?>
                     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                 </div>
             <?php endif; ?>
-            
+
             <?php if ($success): ?>
                 <div class="alert alert-success alert-dismissible fade show" role="alert">
                     <i class="bi bi-check-circle"></i> <?php echo $success; ?>
                     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                 </div>
             <?php endif; ?>
-            
+
             <div class="card shadow-sm" style="border-radius: 10px;">
                 <div class="card-body">
                     <?php if (count($motels) > 0): ?>
@@ -142,7 +145,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                                                         <i class="bi bi-check"></i>
                                                     </a>
                                                 <?php endif; ?>
-                                                <button type="button" class="btn btn-sm btn-danger" title="Xóa" onclick="confirmDelete(<?php echo $motel['ID']; ?>)">
+                                                <button
+                                                    type="button"
+                                                    class="btn btn-sm btn-danger btn-delete"
+                                                    title="Xóa"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#deleteModal"
+                                                    data-id="<?php echo $motel['ID']; ?>">
                                                     <i class="bi bi-trash"></i>
                                                 </button>
                                             </td>
@@ -186,11 +195,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 </div>
 
 <script>
-function confirmDelete(motelId) {
-    document.getElementById('deleteMotelId').value = motelId;
-    var deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
-    deleteModal.show();
-}
+    document.addEventListener('DOMContentLoaded', function() {
+
+        const deleteButtons = document.querySelectorAll('.btn-delete');
+
+        deleteButtons.forEach(button => {
+
+            button.addEventListener('click', function() {
+
+                const motelId = this.getAttribute('data-id');
+
+                document.getElementById('deleteMotelId').value = motelId;
+
+                console.log("ID cần xóa:", motelId);
+
+            });
+
+        });
+
+    });
 </script>
 
 <?php include '../includes/footer.php'; ?>

@@ -70,25 +70,25 @@ try {
 
 <?php include 'includes/header.php'; ?>
 
-<div class="container-fluid py-4">
+<div class="container-fluid py-4" style="max-width: 1400px; margin: 0 auto;">
     <!-- Hero Section -->
     <div class="row mb-5">
         <div class="col-12">
-            <div class="bg-primary text-white p-5 rounded" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
-                <h1 class="display-4 fw-bold mb-2">Tìm phòng trọ</h1>
-                <p class="lead mb-4">Khám phá hàng ngàn phòng trọ với giá tốt trên toàn thành phố</p>
+            <div class="hero">
+                <h1>Tìm phòng trọ của bạn</h1>
+                <p>Khám phá hàng ngàn phòng trọ chất lượng cao với giá tốt trên toàn thành phố</p>
                 
-                <div class="row">
+                <div class="row mt-4">
                     <div class="col-md-8">
-                        <form method="GET" action="/Case_Study/motel/search.php" class="d-flex">
+                        <form method="GET" action="/Case_Study/motel/search.php" class="d-flex gap-2">
                             <input 
                                 type="text" 
                                 name="keyword" 
-                                class="form-control me-2" 
+                                class="form-control" 
                                 placeholder="Tìm kiếm theo địa chỉ, khu vực..."
-                                style="border-radius: 5px;"
+                                style="border-radius: 8px; padding: 0.75rem 1rem;"
                             >
-                            <button class="btn btn-light fw-bold" type="submit" style="border-radius: 5px;">
+                            <button class="btn btn-light fw-bold" type="submit" style="border-radius: 8px; padding: 0.75rem 1.5rem;">
                                 <i class="bi bi-search"></i> Tìm kiếm
                             </button>
                         </form>
@@ -102,7 +102,7 @@ try {
     <div class="row mb-5">
         <div class="col-12">
             <h2 class="fw-bold mb-4">
-                <i class="bi bi-fire text i-orange"></i> Phòng xem nhiều nhất
+                <i class="bi bi-fire" style="color: #ef4444;"></i> Phòng xem nhiều nhất
             </h2>
             <div class="row">
                 <?php foreach ($top_motels as $motel): ?>
@@ -157,7 +157,7 @@ try {
     <div class="row mb-5">
         <div class="col-12">
             <h2 class="fw-bold mb-4">
-                <i class="bi bi-star" style="color: #ffc107;"></i> Phòng mới đăng
+                <i class="bi bi-star-fill" style="color: #f59e0b;"></i> Phòng mới đăng
             </h2>
             <div class="row">
                 <?php foreach ($new_motels as $motel): ?>

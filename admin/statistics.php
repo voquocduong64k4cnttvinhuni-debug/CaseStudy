@@ -65,31 +65,34 @@ try {
 
 <?php include '../includes/header.php'; ?>
 
-<div class="container-fluid py-4">
+<div class="container-fluid py-4" style="max-width: 1400px; margin: 0 auto;">
     <div class="row">
         <!-- Sidebar Menu -->
-        <div class="col-md-3 mb-4">
-            <div class="list-group sticky-top" style="top: 20px;">
-                <a href="dashboard.php" class="list-group-item list-group-item-action">
+        <div class="col-lg-3 mb-4">
+            <div class="list-group sticky-top" style="top: 100px;">
+                <a href="dashboard.php" class="list-group-item list-group-item-action" style="border-radius: 8px; border: none; margin-bottom: 0.5rem; font-weight: 500; transition: all 0.3s; color: #374151;">
                     <i class="bi bi-speedometer2"></i> Dashboard
                 </a>
-                <a href="manage_motels.php" class="list-group-item list-group-item-action">
+                <a href="manage_motels.php" class="list-group-item list-group-item-action" style="border-radius: 8px; border: none; margin-bottom: 0.5rem; font-weight: 500; transition: all 0.3s; color: #374151;">
                     <i class="bi bi-house"></i> Quản lý phòng trọ
                 </a>
-                <a href="manage_users.php" class="list-group-item list-group-item-action">
+                <a href="manage_users.php" class="list-group-item list-group-item-action" style="border-radius: 8px; border: none; margin-bottom: 0.5rem; font-weight: 500; transition: all 0.3s; color: #374151;">
                     <i class="bi bi-people"></i> Quản lý người dùng
                 </a>
-                <a href="statistics.php" class="list-group-item list-group-item-action active bg-primary text-white">
+                <a href="statistics.php" class="list-group-item list-group-item-action active" style="background-color: #0066cc; color: white; border-radius: 8px; border: none; font-weight: 500; transition: all 0.3s;">
                     <i class="bi bi-bar-chart"></i> Thống kê
                 </a>
             </div>
         </div>
         
-        <div class="col-md-9">
-            <h2 class="fw-bold mb-4"><i class="bi bi-bar-chart"></i> Thống kê và báo cáo</h2>
+        <div class="col-lg-9">
+            <div class="mb-4">
+                <h1 class="fw-bold mb-1"><i class="bi bi-bar-chart"></i> Thống kê và báo cáo</h1>
+                <p class="text-muted">Xem thống kê chi tiết về phòng trọ và người dùng</p>
+            </div>
             
             <!-- Bộ lọc -->
-            <div class="card shadow-sm mb-4" style="border-radius: 10px;">
+            <div class="card shadow-sm mb-4">
                 <div class="card-body">
                     <form method="GET" class="row g-2">
                         <div class="col-md-4">
